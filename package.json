@@ -18,9 +18,9 @@
     "typescript": "^7.0.2"
   },
   "devDependencies": {
-    "@effect/tsgo": "^0.51.1",
-    "oxlint": "^1.87.0",
-    "oxlint-tsgolint": "^7.0.2004",
+    "@effect/tsgo": "0.51.1",
+    "oxlint": "1.87.0",
+    "oxlint-tsgolint": "7.0.2003",
     "tsx": "^4.23.15"
   }
 }
