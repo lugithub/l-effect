@@ -1,0 +1,26 @@
+{
+  "name": "backend-effect-v4-rc",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "npx tsx src/index.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "prepare": "effect-tsgo patch --typescript --oxlint"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@effect/platform-node": "^4.0.0",
+    "effect": "^4.0.0",
+    "typescript": "^7.0.2"
+  },
+  "devDependencies": {
+    "@effect/tsgo": "^0.51.1",
+    "oxlint": "^1.87.0",
+    "oxlint-tsgolint": "^7.0.2004",
+    "tsx": "^4.23.15"
+  }
+}
