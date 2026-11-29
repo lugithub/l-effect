@@ -23,7 +23,8 @@ import { log } from 'effect/Console';
 // import { program3 } from './functor';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
-import { test } from './getUserOrderTotal';
+import getUserEmail, { context, UserRepositoryLive, UserRepositoryLive2 } from './getUserEmailR';
+// import { test } from './getUserOrderTotal';
 // import { test } from './getUserEmail';
 // import { test } from './redacted';
 // import { test } from './option';
@@ -88,16 +89,11 @@ import { test } from './getUserOrderTotal';
 // NodeRuntime.runMain(test(succeed(1)).pipe(flatMap(Console.log)));
 // NodeRuntime.runMain(test(succeed(2)).pipe(flatMap(Console.log)));
 
-NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
-NodeRuntime.runMain(
-  test(2).pipe(
-    catchTag('DatabaseError', () => succeed('user 2 db error')),
-    flatMap(Console.log)
-  )
-);
-NodeRuntime.runMain(
-  test(3).pipe(
-    catchTag('NotFoundError', () => succeed('user 3 not found')),
-    flatMap(Console.log)
-  )
-);
+// NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
+
+// const program = Effect.provide(getUserEmail(1), context);
+// const program = Effect.provide(getUserEmail(1), UserRepositoryLive);
+const program = Effect.provide(getUserEmail(1), UserRepositoryLive2);
+
+NodeRuntime.runMain(program.pipe(flatMap(Console.log)));
+NodeRuntime.runMain(Effect.provide(getUserEmail(2), context).pipe(flatMap(Console.log)));
