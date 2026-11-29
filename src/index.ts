@@ -10,6 +10,7 @@ import {
   promise,
   repeat,
   scoped,
+  catchTag,
 } from 'effect/Effect';
 import { log } from 'effect/Console';
 // import { test } from './service.js';
@@ -22,7 +23,9 @@ import { log } from 'effect/Console';
 // import { program3 } from './functor';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
-import { test } from './redacted';
+import { test } from './getUserOrderTotal';
+// import { test } from './getUserEmail';
+// import { test } from './redacted';
 // import { test } from './option';
 // import { test } from './hashset';
 // import { test } from './datetime';
@@ -81,4 +84,20 @@ import { test } from './redacted';
 
 // NodeRuntime.runMain(test);
 
-test();
+// NodeRuntime.runMain(test(succeed(0)).pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(test(succeed(1)).pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(test(succeed(2)).pipe(flatMap(Console.log)));
+
+NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
+NodeRuntime.runMain(
+  test(2).pipe(
+    catchTag('DatabaseError', () => succeed('user 2 db error')),
+    flatMap(Console.log)
+  )
+);
+NodeRuntime.runMain(
+  test(3).pipe(
+    catchTag('NotFoundError', () => succeed('user 3 not found')),
+    flatMap(Console.log)
+  )
+);
