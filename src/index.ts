@@ -23,7 +23,8 @@ import { log } from 'effect/Console';
 // import { program3 } from './functor';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
-import getUserEmail, { context, UserRepositoryLive, UserRepositoryLive2 } from './getUserEmailR';
+import { getUserEmail } from './getUserEmail3';
+// import getUserEmail, { context, UserRepositoryLive, UserRepositoryLive2 } from './getUserEmailR';
 // import { test } from './getUserOrderTotal';
 // import { test } from './getUserEmail';
 // import { test } from './redacted';
@@ -93,7 +94,9 @@ import getUserEmail, { context, UserRepositoryLive, UserRepositoryLive2 } from '
 
 // const program = Effect.provide(getUserEmail(1), context);
 // const program = Effect.provide(getUserEmail(1), UserRepositoryLive);
-const program = Effect.provide(getUserEmail(1), UserRepositoryLive2);
+// const program = Effect.provide(getUserEmail(1), UserRepositoryLive2);
 
-NodeRuntime.runMain(program.pipe(flatMap(Console.log)));
-NodeRuntime.runMain(Effect.provide(getUserEmail(2), context).pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(program.pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(Effect.provide(getUserEmail(2), context).pipe(flatMap(Console.log)));
+
+NodeRuntime.runMain(getUserEmail(2).pipe(flatMap(Console.log)));
