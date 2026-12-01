@@ -23,7 +23,9 @@ import { log } from 'effect/Console';
 // import { program3 } from './functor';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
-import test from './concurrency1000';
+
+import test from './retry';
+// import test from './concurrency1000';
 // import test from './concurrency';
 import { getUserEmail } from './getUserEmail3';
 // import getUserEmail, { context, UserRepositoryLive, UserRepositoryLive2 } from './getUserEmailR';
@@ -105,5 +107,7 @@ import { getUserEmail } from './getUserEmail3';
 
 // NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
 
-const userIds: number[] = Array.from({ length: 1000 }, (_, i) => i + 1);
-NodeRuntime.runMain(test(userIds).pipe(flatMap(Console.log)));
+// const userIds: number[] = Array.from({ length: 1000 }, (_, i) => i + 1);
+// NodeRuntime.runMain(test(userIds).pipe(flatMap(Console.log)));
+
+NodeRuntime.runMain(test(2).pipe(flatMap(Console.log)));
