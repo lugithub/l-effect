@@ -24,7 +24,8 @@ import { log } from 'effect/Console';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
 
-import test from './retry';
+import test from './timeout';
+// import test from './retry';
 // import test from './concurrency1000';
 // import test from './concurrency';
 import { getUserEmail } from './getUserEmail3';
