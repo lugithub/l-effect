@@ -6,18 +6,21 @@ class UserRepository extends Context.Service<UserRepository, IRepoFactory>()(
   'MyConnectionService',
 ) {}
 
+let connectionId = 0;
 const context = Context.empty().pipe(
   Context.add(UserRepository, {
-    build: () =>
-      succeed({
+    build: () => {
+      const id = connectionId++;
+      return succeed({
         find: (id: number) =>
           id === 1
             ? succeed({ id, email: `email ${id}` })
             : id === 2
               ? fail(new DatabaseError(`${id} db err`))
               : fail(new NotFoundError(`${id} not found`)),
-        close: () => Console.log('closing repo'),
-      }).pipe(tap(() => Console.log('build repo'))),
+        close: () => Console.log(`closing repo ${id}`),
+      }).pipe(tap(() => Console.log(`build repo ${id}`)));
+    },
   }),
 );
 
