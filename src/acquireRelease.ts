@@ -1,6 +1,6 @@
 import { Effect } from 'effect';
 import { Console } from 'effect';
-import { succeed } from 'effect/Effect';
+import { succeed, tap } from 'effect/Effect';
 
 class DatabaseError extends Error {
   readonly _tag = 'DatabaseError';
@@ -26,7 +26,7 @@ const openConnection = (
   });
 
 const closeConnection = (connection: Connection): Effect.Effect<void> =>
-  connection.close().pipe(() => Console.log('connection closed'));
+  connection.close().pipe(tap(() => Console.log('connection closed')));
 
 const resource = (host: string) =>
   Effect.acquireRelease(openConnection(host), closeConnection);
