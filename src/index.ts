@@ -24,7 +24,8 @@ import { log } from 'effect/Console';
 // import { program4 } from './monad';
 import { program5 } from './firstPipeline';
 
-import test from './findUserSafe';
+import test from './getDashboard';
+// import test from './findUserSafe';
 // import test from './acquireRelease';
 // import test from './timeout';
 // import test from './retry';
@@ -119,5 +120,5 @@ import { getUserEmail } from './getUserEmail3';
 // NodeRuntime.runMain(test('host-b')('get user').pipe(flatMap(Console.log)));
 
 // NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
-NodeRuntime.runMain(test(2).pipe(flatMap(Console.log)));
-// NodeRuntime.runMain(test(3).pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(test(2).pipe(flatMap(Console.log)));
+NodeRuntime.runMain(test(3).pipe(flatMap(Console.log)));
