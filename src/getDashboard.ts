@@ -1,6 +1,5 @@
-import { Effect, Context, Console, Schedule } from 'effect';
-import { fail, succeed, catchTag, tap, flatMap } from 'effect/Effect';
-import { flow } from 'effect/Function';
+import { Effect, Context, Console, Schedule, pipe } from 'effect';
+import { fail, succeed, catchTag, tap } from 'effect/Effect';
 
 // Declaring a service key
 class UserRepoFactory extends Context.Service<
@@ -33,6 +32,7 @@ const context = Context.empty().pipe(
   Context.add(OrderRepoFactory, {
     build: () => {
       const id = orderRepoConnectionId++;
+      // return fail(new DatabaseError(`${id} order: build err`));
       return succeed({
         find: (id: number) =>
           id === 1
@@ -41,8 +41,8 @@ const context = Context.empty().pipe(
                 { id: 10 + id + 1, amount: 101.2 },
               ])
             : id === 2
-              ? fail(new DatabaseError(`${id} order db err`))
-              : fail(new NotFoundError(`${id} order not found`)),
+              ? fail(new DatabaseError(`${id} order: db err`))
+              : fail(new NotFoundError(`${id} order: not found`)),
         close: () => Console.log(`closing order repo ${id}`),
       }).pipe(tap(() => Console.log(`build order repo ${id}`)));
     },
@@ -53,33 +53,21 @@ class DatabaseError extends Error {
   readonly _tag = 'DatabaseError';
 }
 
-const openConnection = (): Effect.Effect<
-  { userRepo: IUserRepo; orderRepo: IOrderRepo },
-  DatabaseError,
-  UserRepoFactory | OrderRepoFactory
-> =>
+const resource = () =>
   Effect.gen(function* () {
     const factory = yield* UserRepoFactory;
-    const repo = yield* factory.build();
+    const userRepo = yield* Effect.acquireRelease(factory.build(), userRepo =>
+      userRepo.close(),
+    );
 
     const orderFactory = yield* OrderRepoFactory;
-    const orderRepo = yield* orderFactory.build();
-    return { userRepo: repo, orderRepo };
+    const orderRepo = yield* Effect.acquireRelease(
+      orderFactory.build(),
+      orderRepo => orderRepo.close(),
+    );
+
+    return { userRepo, orderRepo };
   });
-
-const closeConnection = (connection: {
-  userRepo: IUserRepo;
-  orderRepo: IOrderRepo;
-}): Effect.Effect<void> =>
-  // connection.close().pipe(tap(() => Console.log('connection closed')));
-  flow(
-    flatMap(() => Console.log('user connection closed')),
-    flatMap(() => connection.orderRepo.close()),
-    flatMap(() => Console.log('order connection closed')),
-  )(connection.userRepo.close());
-// connection.userRepo.close().pipe(flatMap(() => Console.log('connection closed')));
-
-const resource = () => Effect.acquireRelease(openConnection(), closeConnection);
 
 interface IRepoFactory<TRepo> {
   readonly build: () => Effect.Effect<TRepo, DatabaseError>;
@@ -120,8 +108,12 @@ const getDashboard = (id: number) =>
       res =>
         Effect.all(
           {
-            user: res.userRepo.find(id),
-            orders: res.orderRepo.find(id),
+            user: res.userRepo
+              .find(id)
+              .pipe(catchTag('NotFoundError', () => succeed(null))),
+            orders: res.orderRepo
+              .find(id)
+              .pipe(catchTag('NotFoundError', () => succeed(null))),
           },
           { concurrency: 'unbounded' },
         ),
@@ -133,7 +125,7 @@ const getDashboard = (id: number) =>
       // ),
     ),
   )
-    .pipe(catchTag('NotFoundError', () => succeed(null)))
+
     .pipe(
       Effect.retry(
         Schedule.spaced('2 seconds').pipe(Schedule.upTo({ times: 3 })),
