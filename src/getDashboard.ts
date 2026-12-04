@@ -1,5 +1,32 @@
 import { Effect, Context, Console, Schedule, pipe } from 'effect';
-import { fail, succeed, catchTag, tap } from 'effect/Effect';
+import { fail, succeed, catchTag, tap, map } from 'effect/Effect';
+
+const getDashboard = (id: number) =>
+  Effect.scoped(
+    pipe(
+      resource(),
+      Effect.flatMap(res =>
+        Effect.all(
+          {
+            user: res.userRepo
+              .find(id)
+              .pipe(catchTag('NotFoundError', () => succeed(null))),
+            orders: res.orderRepo
+              .find(id)
+              .pipe(catchTag('NotFoundError', () => succeed(null))),
+          },
+          { concurrency: 'unbounded' },
+        ),
+      ),
+      map(({ user, orders }) =>
+        user === null || orders === null ? null : { user, orders },
+      ),
+      Effect.retry(
+        Schedule.spaced('2 seconds').pipe(Schedule.upTo({ times: 3 })),
+      ),
+      Effect.timeout('5 seconds'),
+    ),
+  );
 
 // Declaring a service key
 class UserRepoFactory extends Context.Service<
@@ -100,38 +127,6 @@ interface Order {
 class NotFoundError extends Error {
   readonly _tag = 'NotFoundError';
 }
-
-const getDashboard = (id: number) =>
-  Effect.scoped(
-    Effect.flatMap(
-      resource(),
-      res =>
-        Effect.all(
-          {
-            user: res.userRepo
-              .find(id)
-              .pipe(catchTag('NotFoundError', () => succeed(null))),
-            orders: res.orderRepo
-              .find(id)
-              .pipe(catchTag('NotFoundError', () => succeed(null))),
-          },
-          { concurrency: 'unbounded' },
-        ),
-
-      // .pipe(
-      //   Effect.retry(
-      //     Schedule.spaced('5 seconds').pipe(Schedule.upTo({ times: 3 })),
-      //   ),
-      // ),
-    ),
-  )
-
-    .pipe(
-      Effect.retry(
-        Schedule.spaced('2 seconds').pipe(Schedule.upTo({ times: 3 })),
-      ),
-    )
-    .pipe(Effect.timeout('5 seconds'));
 
 const test = (id: number) => Effect.provide(getDashboard(id), context);
 

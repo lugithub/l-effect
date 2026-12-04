@@ -119,6 +119,6 @@ import { getUserEmail } from './getUserEmail3';
 // NodeRuntime.runMain(test('host-a')('get user').pipe(flatMap(Console.log)));
 // NodeRuntime.runMain(test('host-b')('get user').pipe(flatMap(Console.log)));
 
-// NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
+NodeRuntime.runMain(test(1).pipe(flatMap(Console.log)));
 // NodeRuntime.runMain(test(2).pipe(flatMap(Console.log)));
-NodeRuntime.runMain(test(3).pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(test(3).pipe(flatMap(Console.log)));
