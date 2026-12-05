@@ -128,5 +128,7 @@ import { getUserEmail } from './getUserEmail3';
 // import test from './layer.effect';
 // import test from './layer.provide';
 // import test from './layer.merge';
-import test from './layer.merge.2';
+// import test from './layer.merge.2';
+import test from './layer.shared';
+
 NodeRuntime.runMain(test.pipe(flatMap(Console.log)));
