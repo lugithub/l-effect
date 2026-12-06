@@ -130,6 +130,8 @@ import { getUserEmail } from './getUserEmail3';
 // import test from './layer.merge';
 // import test from './layer.merge.2';
 // import test from './layer.shared';
-import test from './layer.test';
+// import test from './layer.test';
+import test from './layer.2.test';
 
-NodeRuntime.runMain(test.pipe(flatMap(Console.log)));
+// NodeRuntime.runMain(test.pipe(flatMap(Console.log)));
+test();

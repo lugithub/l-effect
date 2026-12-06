@@ -1,7 +1,7 @@
 import { Cause, Effect, Exit, Layer, Option } from 'effect';
 import { Service } from 'effect/Context';
 import { fail, map, succeed } from 'effect/Effect';
-import * as assert from 'node:assert';
+import { vi, expect, it } from 'vitest';
 
 class OrderRepo extends Service<OrderRepo, IOrderRepo>()('OrderRepo') {}
 class UserRepo extends Service<UserRepo, IUserRepo>()('UserRepo') {}
@@ -59,15 +59,16 @@ const getErrors = <A, E>(result: Exit.Exit<A, E>): E[] =>
 //   map(a => assert.equal(getErrors(a[1])[0]?._tag, 'NotFoundError')),
 // );
 
-const test = Effect.gen(function* () {
-  const [success, failure] = yield* Effect.all([successTest, failureTest]);
+it('aaa', () => {
+  const test = Effect.gen(function* () {
+    const [success, failure] = yield* Effect.all([successTest, failureTest]);
 
-  assert.ok(Exit.isSuccess(success));
-  assert.ok(Exit.isFailure(failure));
-  assert.equal(getErrors(failure)[0]?._tag, 'NotFoundError');
+    expect(Exit.isSuccess(success)).toBe(true);
+    expect(Exit.isFailure(failure)).toBe(true);
+    expect(getErrors(failure)[0]?._tag).toEqual('NotFoundError');
+  });
+  Effect.runSync(test);
 });
-
-export default test;
 
 //-----------------------------------------------------------------
 
